@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Collection Shapes the Picture — Mapping Computer Science Research</title>
+<meta name="description" content="An interactive visual story about 117,784 computer science papers in the Research Discovery Network: where the data comes from, why it looks the way it does, and what each chart shows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <span class="kicker">Information Visualization · Final Project</span>
+  <nav class="progress" aria-label="Story progress"><span id="slideCount">1 / 1</span></nav>
+  <button id="notesBtn" class="pill" aria-pressed="false" title="Toggle speaker notes (N)">Speaker notes <kbd>N</kbd></button>
+</header>
+
+<main>
+
+<!-- ================= CHAPTER 1: DOTS ================= -->
+<section class="chapter" id="ch-dots" data-chapter="dots">
+  <div class="sticky"><canvas id="dotCanvas" aria-label="Each dot stands for 25 papers"></canvas><div class="dot-labels" id="dotLabels"></div></div>
+  <div class="steps">
+    <article class="step step--hero" data-step="hero">
+      <p class="eyebrow">Mapping Computer Science Research · Raven Mott</p>
+      <h1>The collection shapes the picture</h1>
+      <p class="lede">How is computer science research spread across topics, time and countries in the papers I collected? And how much of that picture comes from how I collected them?</p>
+      <p class="hint">Scroll, or use <kbd>→</kbd> / <kbd>←</kbd> to move through the story like slides. Press <kbd>N</kbd> for speaker notes.</p>
+      <aside class="notes">
+        <p><b>About 45 s.</b> Hi, I'm Raven. My final project is a visual story about the papers in my Research Discovery Network, a site I built that collects computer science papers.</p>
+        <p>My question: how is CS research spread across topics, time and countries in this collection, and how much of what we see comes from how the data was collected?</p>
+        <p>My audience is students and early-career researchers choosing a research area. They read bar and line charts easily, but they don't know how the database works. So the story has two goals: show the patterns, and make the data's limits impossible to miss.</p>
+        <p>Every dot behind this title stands for 25 real papers in the database. All 117,254 of them are in this story.</p>
+      </aside>
+    </article>
+
+    <article class="step" data-step="cloud">
+      <p class="eyebrow">Where the data comes from</p>
+      <h2>Each dot is 25 papers</h2>
+      <p>The <a href="https://research-discovery-network.onrender.com/" target="_blank" rel="noopener">Research Discovery Network</a> holds <b>117,784</b> computer science records. After removing <b>530 duplicates</b> (mostly the same paper arriving from two sources), <b>117,254 papers</b> remain. This story uses every one of them.</p>
+      <p class="small">About 4,700 dots, each standing for 25 papers.</p>
+      <aside class="notes">
+        <p><b>About 40 s.</b> The database has 117,784 records. I downloaded all of them through the site's public API. Cleaning removed 530 duplicates, mostly the same paper coming from both arXiv and OpenAlex, which leaves 117,254 papers.</p>
+        <p>There's no sampling anywhere in this story: every chart counts the whole collection. Each dot here stands for 25 papers so the screen stays readable.</p>
+      </aside>
+    </article>
+
+    <article class="step" data-step="source">
+      <p class="eyebrow">Two sources</p>
+      <h2>arXiv preprints and OpenAlex records</h2>
+      <p>Most papers (<b>97,623</b>) come from the <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener">arXiv API</a>, a preprint server. Another <b>19,631</b>, all published in 2026, come from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>, an open index of journals and conferences.</p>
+      <p>Each record has a title, date, one or more categories (like <i class="code">cs.LG</i>), and sometimes an institution and country.</p>
+      <aside class="notes">
+        <p><b>About 40 s.</b> The dots split by source. On the left, arXiv: preprints pulled from the arXiv API. On the right, OpenAlex: an open index of journals and conferences, which I added in 2026.</p>
+        <p>The attributes I use: publication date (temporal), primary category (nominal, 40 values), country and institution (nominal, often missing), and source (nominal). Counts are quantitative and derived.</p>
+      </aside>
+    </article>
+
+    <article class="step" data-step="coverage">
+      <p class="eyebrow">The first warning sign</p>
+      <h2>Most papers don't say where they're from</h2>
+      <p><span class="swatch swatch--blue"></span> Blue dots have a documented country. <span class="swatch swatch--grey"></span> Grey dots don't.</p>
+      <p>Overall only <b>29%</b> have one. OpenAlex records have one more than twice as often as arXiv records (<b>53%</b> vs <b>24%</b>). That will matter when we reach the map.</p>
+      <aside class="notes">
+        <p><b>About 40 s.</b> Now the dots are colored. Blue means the paper has a documented country, grey means it doesn't.</p>
+        <p>Only 29% have a country. And the two sources differ a lot: 53% of OpenAlex records have a country, but only 24% of arXiv records do. Keep this in mind, because it changes the map later.</p>
+        <p>I use lightness, dark blue against light grey, so this works for colorblind viewers too.</p>
+      </aside>
+    </article>
+
+    <article class="step" data-step="eras">
+      <p class="eyebrow">Why the data looks like this</p>
+      <h2>Three very different collection periods</h2>
+      <p>The database was filled in two bursts. A <b>historical backfill</b> imported arXiv papers from 1991 until it stopped in mid-2015. A <b>daily import</b> plus OpenAlex started in 2026. Almost nothing from <b>2016–2025</b> was ever collected.</p>
+      <p class="small">Even inside 2026, <b>47,312</b> of the 48,309 papers are dated October or November, when the daily import was running.</p>
+      <aside class="notes">
+        <p><b>About 50 s.</b> This is the most important fact about the data. The dots now sit in three piles by collection period.</p>
+        <p>The left pile is the historical backfill: arXiv papers from 1991 until the import stopped in mid-2015. The tiny middle pile is 2016 to 2025. Those years were basically never collected. The right pile is 2026, from the daily import and OpenAlex.</p>
+        <p>Even inside 2026, almost all papers, 47,312 of 48,309, are dated October or November, because that's when the daily import was running. The shape of this data is the shape of my collection process.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 2: TIMELINE ================= -->
+<section class="chapter" id="ch-time" data-chapter="time">
+  <div class="sticky"><svg id="timeSvg" role="img" aria-label="Papers in the collection per publication year"></svg></div>
+  <div class="steps">
+    <article class="step" data-step="v1">
+      <p class="eyebrow">Chart 1 · The timeline · Prototype</p>
+      <h2>My first draft told the wrong story</h2>
+      <p>My first prototype drew one continuous line through the yearly counts. It looks like research stalled for a decade and then exploded in 2026.</p>
+      <p>That's wrong in three ways. The line bridges years that were never collected. 2015 is a partial year. And so is 2026.</p>
+      <aside class="notes">
+        <p><b>About 40 s.</b> This is my first prototype, and I rejected it. It's one continuous line of yearly counts.</p>
+        <p>A reader would conclude CS research flatlined for ten years and then exploded. But the line runs straight across years that were never collected, 2015 stops mid-year, and 2026 isn't even finished. This is my clearest example of iteration.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="revised">
+      <p class="eyebrow">The revision</p>
+      <h2>Break the line where the data breaks</h2>
+      <p>The revised chart shows <b>papers in the collection</b>, breaks the line at each collection period, and shades 2016–2025 as a <b>collection gap</b>, not a decline.</p>
+      <aside class="notes">
+        <p><b>About 30 s.</b> Here's the revision. The y-axis is labeled as papers in the collection, not papers published. The line breaks wherever the collection method changes. The grey band says plainly that these years weren't collected. It's not a decline in research.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="backfill">
+      <p class="eyebrow">Reading the shape</p>
+      <h2>The backfill rises, then stops mid-2015</h2>
+      <p>From 1991 to 2014 the count climbs to <b>12,840 papers a year</b>. The drop in 2015 is the importer stopping mid-year, not a fall in research.</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> Inside the backfill, the steady rise is real growth in arXiv CS submissions. The drop at 2015 is where my importer stopped, partway through the year, so I labeled it as a partial year.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="y2026">
+      <p class="eyebrow">Reading the shape</p>
+      <h2>2026 is a different process</h2>
+      <p><b>48,309</b> papers come from 2026 alone, compared with <b>486</b> for all of 2016–2025. Most arrived after the daily import began in October 2026. That isn't research growth.</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> The 2026 point is huge, 48,309 papers, mostly from the daily import that started in October plus OpenAlex. I annotate it so nobody reads it as a research boom.</p>
+      </aside>
+    </article>
+    <article class="step step--card" data-step="time-design">
+      <p class="eyebrow">Design decisions · Timeline</p>
+      <h2>Why a broken line chart</h2>
+      <dl class="design">
+        <dt>Marks</dt><dd>Line segments and points; a rectangle for the gap; text annotations.</dd>
+        <dt>Channels</dt><dd><b>Year → horizontal position.</b> <b>Papers in the collection → vertical position.</b> Collection period → separate line segments (no color needed).</dd>
+        <dt>Task</dt><dd>Examine change over time and spot where the collection, not research, causes the change.</dd>
+        <dt>Why it fits</dt><dd>Position on a common scale is the most accurate channel for quantities, and a line shows ordered time naturally.</dd>
+        <dt>Alternatives</dt><dd>A <b>bar per year</b> gives 36 thin bars and hides the shape. A <b>stacked area by topic</b> would mean 40 layers on a shifting baseline. A <b>log scale</b> would shrink the 2026 jump but is harder for a student audience to read.</dd>
+      </dl>
+      <aside class="notes">
+        <p><b>About 45 s.</b> Design summary. The marks are lines and points. Year maps to horizontal position and paper count to vertical position, the two most accurate channels.</p>
+        <p>I rejected bars per year (too thin), a stacked area by topic (40 layers, unreadable), and a log scale. Log would flatten the jump, but my audience reads linear scales more reliably, and the annotations explain the spike instead.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 3: TOPICS ================= -->
+<section class="chapter" id="ch-topics" data-chapter="topics">
+  <div class="sticky"><svg id="topicSvg" role="img" aria-label="Share of papers by primary topic"></svg></div>
+  <div class="steps">
+    <article class="step" data-step="t-all">
+      <p class="eyebrow">Chart 2 · Topic ranking</p>
+      <h2>Which topics are largest?</h2>
+      <p>Across the whole collection, <b>Machine Learning</b> (9.9%), <b>Artificial Intelligence</b> (9.8%) and <b>Information Theory</b> (9.3%) are nearly tied. Each paper counts once, under its <b>primary category</b>.</p>
+      <aside class="notes">
+        <p><b>About 30 s.</b> Chart two ranks topics. Across everything, Machine Learning, AI and Information Theory are almost tied at about 10% each.</p>
+        <p>One counting rule: 60% of papers list more than one category, so I count each paper once, under its primary category. Otherwise totals inflate by almost two times, 1.87 to be exact.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="t-back">
+      <p class="eyebrow">Backfill, 1991–2015</p>
+      <h2>The older papers lean toward theory</h2>
+      <p><b>Information Theory</b> leads at <b>15%</b>, followed by AI (7%) and Networking (6%).</p>
+      <aside class="notes">
+        <p><b>About 20 s.</b> Filter to the backfill and the bars reorder. Information Theory leads at 15%, then AI and networking. That's the older, more theory- and communications-heavy era of arXiv CS.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="t-2026">
+      <p class="eyebrow">2026</p>
+      <h2>2026 belongs to learning and vision</h2>
+      <p><b>Machine Learning (16%)</b>, <b>AI (14%)</b> and <b>Computer Vision (13%)</b> lead, then Security (8%). Information Theory drops out of the top 10.</p>
+      <p class="small">This matches the rise of ML and AI, but remember it describes this collection, which also changed how it imported papers.</p>
+      <aside class="notes">
+        <p><b>About 30 s.</b> In 2026 the order flips: Machine Learning, AI and Computer Vision lead, and Information Theory falls out of the top ten.</p>
+        <p>That fits the wider rise of ML. But I'm careful to say it describes this collection, because the import method changed between the two periods too.</p>
+      </aside>
+    </article>
+    <article class="step step--card" data-step="t-design">
+      <p class="eyebrow">Design decisions · Topic ranking</p>
+      <h2>Why sorted horizontal bars</h2>
+      <dl class="design">
+        <dt>Marks</dt><dd>Bars (lines with thickness).</dd>
+        <dt>Channels</dt><dd><b>Topic → vertical position</b>, sorted by value. <b>Share of papers → bar length</b> from a common zero baseline. Highlight → lightness.</dd>
+        <dt>Task</dt><dd>Rank and compare topics, and see how the ranking changes between periods.</dd>
+        <dt>Why it fits</dt><dd>Length on a shared baseline is read very accurately. Horizontal bars leave room for full topic names, and showing share (not counts) makes periods of very different sizes comparable.</dd>
+        <dt>Alternatives</dt><dd>A <b>pie or treemap</b> relies on angle and area, which are harder to rank. A <b>word cloud</b> has no quantitative reading. <b>A color per topic</b> doesn't work: 40 hues can't be told apart.</dd>
+      </dl>
+      <aside class="notes">
+        <p><b>About 40 s.</b> The marks are bars. Topic maps to vertical position, sorted, and share maps to length on a common baseline, which people judge accurately.</p>
+        <p>I rejected a pie or treemap because angle and area are harder to rank, and a word cloud because it can't be read quantitatively. I use a single blue and change lightness for highlights, because 40 different hues would be impossible to tell apart.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 4: COVERAGE ================= -->
+<section class="chapter" id="ch-cov" data-chapter="coverage">
+  <div class="sticky"><svg id="covSvg" role="img" aria-label="Share of papers with a documented country"></svg></div>
+  <div class="steps">
+    <article class="step" data-step="c-era">
+      <p class="eyebrow">Chart 3 · Affiliation coverage</p>
+      <h2>Before the map: how much can we trust it?</h2>
+      <p>Only <b>32%</b> of backfill papers and <b>25%</b> of 2026 papers list a country. Before <b>2009</b> almost none do (just 10 papers from 2000), and none from 2016–2025.</p>
+      <aside class="notes">
+        <p><b>About 30 s.</b> Before I show any map, I show how much of the data the map can use. That's the reliability task.</p>
+        <p>32% of backfill papers and 25% of 2026 papers have a country. Before 2009 almost none, only ten papers, and none in the gap years.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="c-src">
+      <p class="eyebrow">Coverage by source</p>
+      <h2>OpenAlex documents twice as much</h2>
+      <p><b>53%</b> of OpenAlex records list a country, compared with <b>24%</b> of arXiv records. In 2026 the gap is extreme: only <b>5%</b> of arXiv papers list a country. Whichever source dominates a selection will shape its map.</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> Split by source, OpenAlex has a country for 53% of its records and arXiv for 24%. In 2026 it's extreme: only 5% of the new arXiv papers have a country. So in 2026, the map is mostly OpenAlex's map.</p>
+      </aside>
+    </article>
+    <article class="step step--card" data-step="c-design">
+      <p class="eyebrow">Design decisions · Coverage</p>
+      <h2>Why 100% stacked bars with labels</h2>
+      <dl class="design">
+        <dt>Marks</dt><dd>Two-part horizontal bars, with text labels.</dd>
+        <dt>Channels</dt><dd><b>Period or source → vertical position.</b> <b>Share → length</b> (the bars always total 100%). Documented vs not → <b>lightness plus a text label</b>.</dd>
+        <dt>Task</dt><dd>Summarize, and judge how reliable the geographic views are.</dd>
+        <dt>Why it fits</dt><dd>Part-to-whole on a fixed 0–100% scale is quick to read, and the percentage label means the meaning never depends on color alone.</dd>
+        <dt>Alternatives</dt><dd>A <b>footnote</b> would be skipped. A <b>pie per group</b> is harder to compare across groups. <b>Dropping missing papers silently</b> would make the map look complete.</dd>
+      </dl>
+      <aside class="notes">
+        <p><b>About 35 s.</b> The marks are two-part bars that always add to 100%. Period or source maps to vertical position, share maps to length, and documented versus not is shown by lightness plus a printed percentage.</p>
+        <p>The main alternative was a footnote, which people skip, or silently dropping missing papers, which would make the map look complete. In the explorer, this panel sits right next to the map.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 5: MAP ================= -->
+<section class="chapter" id="ch-map" data-chapter="map">
+  <div class="sticky"><svg id="mapSvg" role="img" aria-label="Map of documented countries, circle area by share of papers"></svg></div>
+  <div class="steps">
+    <article class="step" data-step="m-back">
+      <p class="eyebrow">Chart 4 · Geography · Backfill</p>
+      <h2>In the backfill, the U.S. leads clearly</h2>
+      <p>Among backfill papers with a country, the <b>United States</b> accounts for <b>27%</b>, followed by India (8%), France (8%) and Germany (6%).</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> Chart four is the map. Each circle sits on a country, and its area shows that country's share of the papers that list a country. In the backfill, the U.S. leads at 27%, more than three times the next country.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="m-2026">
+      <p class="eyebrow">2026 · all sources</p>
+      <h2>In 2026, China appears to lead</h2>
+      <p>With all sources, <b>China (19%)</b> leads the U.S. (12%) and India (11%), and <b>Indonesia</b> jumps to <b>10%</b>.</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> Switch to 2026 with all sources and the picture changes: China leads at 19%, and Indonesia suddenly has 10%. Is that a real shift in research, or something about the data?</p>
+      </aside>
+    </article>
+    <article class="step" data-step="m-arxiv">
+      <p class="eyebrow">2026 · arXiv only</p>
+      <h2>Remove OpenAlex, and the U.S. leads again</h2>
+      <p>Using arXiv records only, the <b>United States</b> leads at <b>32%</b>, China follows at 17%, and Indonesia drops out of the top countries. The 2026 shift comes largely from OpenAlex's regional journals, not from arXiv.</p>
+      <p class="small">Caution: only 1,532 arXiv papers from 2026 list a country, about 5% of them.</p>
+      <aside class="notes">
+        <p><b>About 35 s.</b> Here's the answer. Keep only arXiv records and the U.S. leads again at 32%, and Indonesia drops out of the top. OpenAlex indexes many regional journals, and it documents affiliations more often, so it tilts the map.</p>
+        <p>One caution: this rests on the 1,532 arXiv papers that list a country, only 5% of 2026 arXiv papers. That's why the explorer shows counts in every tooltip.</p>
+      </aside>
+    </article>
+    <article class="step step--card" data-step="m-design">
+      <p class="eyebrow">Design decisions · Map</p>
+      <h2>Why proportional circles, not a choropleth</h2>
+      <dl class="design">
+        <dt>Marks</dt><dd>Circles (points) over light grey country shapes.</dd>
+        <dt>Channels</dt><dd><b>Country → position</b> (its centroid, Equal Earth projection). <b>Share of papers → circle area</b>. One hue, so nothing depends on color.</dd>
+        <dt>Task</dt><dd>Explore geographic patterns and compare countries.</dd>
+        <dt>Why it fits</dt><dd>Circle area shows magnitude regardless of a country's land size, and an equal-area projection avoids inflating countries far from the equator.</dd>
+        <dt>Alternatives</dt><dd>A <b>choropleth</b> fills each whole country, so large countries like Russia and Canada look important, and “no data” looks like “zero”. A <b>bar chart of countries</b> is more precise but loses the geographic overview, so the explorer adds tooltips for exact values.</dd>
+      </dl>
+      <aside class="notes">
+        <p><b>About 40 s.</b> The marks are circles at each country's centroid. Position comes from geography and share maps to circle area. The map uses an equal-area projection.</p>
+        <p>I rejected a choropleth because it colors whole countries, which visually rewards large land area, and a blank country could mean zero papers or no data. A bar chart would be more precise, so the explorer's tooltips give exact numbers.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 6: INSTITUTIONS ================= -->
+<section class="chapter" id="ch-inst" data-chapter="inst">
+  <div class="sticky"><svg id="instSvg" role="img" aria-label="Institutions with the most documented papers"></svg></div>
+  <div class="steps">
+    <article class="step" data-step="i-back">
+      <p class="eyebrow">Chart 5 · Institution ranking · Backfill</p>
+      <h2>Which institutions appear most?</h2>
+      <p>In the backfill, well-known research institutions lead: Inria, Stanford, Carnegie Mellon, CNRS and MIT. Each label shows the number of papers behind the bar.</p>
+      <aside class="notes">
+        <p><b>About 25 s.</b> Chart five ranks documented institutions. In the backfill it's the usual research powers: Inria, Stanford, Carnegie Mellon, CNRS, MIT.</p>
+        <p>The number on each bar is the paper count behind it.</p>
+      </aside>
+    </article>
+    <article class="step" data-step="i-2026">
+      <p class="eyebrow">2026</p>
+      <h2>Small numbers make rankings fragile</h2>
+      <p>In 2026, <b>Vellore Institute of Technology</b> (57 papers) edges out Peking University (55), which reflects OpenAlex again. Even the top bars rest on only <b>32–57 papers</b>, so treat this as exploration, not a league table.</p>
+      <aside class="notes">
+        <p><b>About 30 s.</b> In 2026 the ranking reshuffles: VIT in India and Chinese universities, indexed by OpenAlex, rise. Because so few 2026 arXiv papers list an institution, even the top bars rest on only 32 to 57 papers, so I present this as exploration, not a ranking of quality.</p>
+      </aside>
+    </article>
+    <article class="step step--card" data-step="i-design">
+      <p class="eyebrow">Design decisions · Institutions</p>
+      <h2>Same encoding as the topics, on purpose</h2>
+      <dl class="design">
+        <dt>Marks</dt><dd>Bars, with count labels.</dd>
+        <dt>Channels</dt><dd><b>Institution → vertical position</b>, sorted. <b>Papers → length</b>. Exact count → text label.</dd>
+        <dt>Task</dt><dd>Rank institutions within a selected topic and period.</dd>
+        <dt>Why it fits</dt><dd>Reusing the topic chart's encoding means a reader learns it once, which lowers cognitive load. Printing the count makes small numbers visible.</dd>
+        <dt>Alternatives</dt><dd>A <b>network of collaborations</b> isn't possible, because the database stores one institution per paper. A <b>table</b> is precise but slower to scan for rank.</dd>
+      </dl>
+      <aside class="notes">
+        <p><b>About 30 s.</b> Same encoding as the topic chart, on purpose: position for institution, length for papers, plus the count label. A reader learns the encoding once.</p>
+        <p>I couldn't do a collaboration network, because the database stores only one institution per paper.</p>
+      </aside>
+    </article>
+  </div>
+</section>
+
+<!-- ================= EXPLORE ================= -->
+<section class="explore step" id="explore" data-step="explore">
+  <div class="explore__head">
+    <p class="eyebrow">Your turn</p>
+    <h2>Explore the coordinated views</h2>
+    <p>Drag across the timeline to pick years. Click topics to filter (click again to remove). Switch the source to see how the map changes. Hover any mark for exact counts.</p>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Record source">
+        <button role="radio" aria-checked="true" data-src="all">All sources</button>
+        <button role="radio" aria-checked="false" data-src="0">arXiv only</button>
+        <button role="radio" aria-checked="false" data-src="1">OpenAlex only</button>
+      </div>
+      <button id="resetBtn" class="pill">Reset filters</button>
+      <p id="selSummary" class="sel-summary" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="grid">
+    <figure class="panel panel--wide"><figcaption>A · When were the collected papers published? <span>Drag to select years</span></figcaption><svg id="exTime"></svg></figure>
+    <figure class="panel"><figcaption>B · Which topics are largest? <span>Click to filter</span></figcaption><svg id="exTopics"></svg></figure>
+    <figure class="panel"><figcaption>C · How much has a documented country?</figcaption><svg id="exCov"></svg><p id="exCovText" class="cov-text"></p></figure>
+    <figure class="panel"><figcaption>D · Where does documented work come from?</figcaption><svg id="exMap"></svg></figure>
+    <figure class="panel"><figcaption>E · Which documented institutions appear most?</figcaption><svg id="exInst"></svg></figure>
+  </div>
+  <aside class="notes">
+    <p><b>About 2 min, live demo.</b> Now the reader takes over. This is the exploratory part.</p>
+    <p>1) Drag across 2026 on the timeline. Every view updates: Machine Learning, AI and Computer Vision lead, and coverage shows about 25%.</p>
+    <p>2) Click Machine Learning. The map and institutions filter to that topic. Click Computer Vision to add it.</p>
+    <p>3) Switch to "arXiv only" and watch the U.S. lead return on the map.</p>
+    <p>4) Hover a circle: the tooltip shows the exact count and share.</p>
+    <p>5) Reset filters.</p>
+  </aside>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section class="prose step" data-step="process">
+  <p class="eyebrow">Design process</p>
+  <h2>From sketch to prototype to revision</h2>
+  <figure class="wire"><img src="assets/wireframe_v0.png" alt="Initial wireframe: timeline across the top, topic ranking and coverage in the middle, map and institution ranking at the bottom" width="1650" height="975" loading="lazy"><figcaption>Wireframe v0. Time comes first for context, then topics, then geography. Coverage sits beside the map.</figcaption></figure>
+  <table class="rev">
+    <thead><tr><th>Problem found in the prototype</th><th>What I changed</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Line bridged the 2016–2025 gap</td><td>Broke the line by collection period and shaded the gap</td><td>Missing collection must not look like a trend</td></tr>
+      <tr><td>Topic totals counted every listed category</td><td>Count each paper once, under its primary category</td><td>Full counting inflated totals 1.87×</td></tr>
+      <tr><td>2026 spike and 2015 dip</td><td>Partial-year annotations</td><td>Prevent "boom" and "decline" readings</td></tr>
+      <tr><td>Map alone implied which countries "lead CS"</td><td>Coverage panel beside the map, plus a source toggle</td><td>Geographic claims are read alongside their coverage</td></tr>
+      <tr><td>Rainbow topic colors</td><td>One blue; lightness for selection</td><td>40 hues can't be told apart; colorblind-safe</td></tr>
+    </tbody>
+  </table>
+  <div class="todo">
+    <p class="eyebrow">Reviewer feedback</p>
+    <p><b>Add your 2–3 reviewers here before presenting.</b> For each: what task they tried, what confused them, what you changed and why. Example tasks: find the largest 2026 topic; explain the 2016–2025 gap; judge how reliable the map is.</p>
+  </div>
+  <aside class="notes">
+    <p><b>About 1 min.</b> This is my process: the wireframe I started from, and the table of revisions I made after testing the prototype against the tasks.</p>
+    <p>Then my reviewers: [Reviewer 1] tried ___ and was confused by ___, so I changed ___. [Reviewer 2] noticed ___, so I ___. Only describe feedback you actually received.</p>
+  </aside>
+</section>
+
+<!-- ================= ETHICS + CLOSE ================= -->
+<section class="prose step" data-step="ethics">
+  <p class="eyebrow">Limits and ethics</p>
+  <h2>What this picture can't show</h2>
+  <ul class="limits">
+    <li><b>Volume isn't quality.</b> These charts count collected papers, not impact or importance.</li>
+    <li><b>71% of papers can't be mapped.</b> They have no documented country, so the coverage panel keeps them visible.</li>
+    <li><b>Interdisciplinary work is undercounted.</b> 60% of papers list several categories, but each counts once, under its primary category.</li>
+    <li><b>Collaboration is invisible.</b> Each paper stores one country, so international teams are credited to a single place.</li>
+    <li><b>Who's missing:</b> researchers who don't post preprints, non-English venues, institutions that affiliation extraction didn't recognize, and everything published 2016–2025.</li>
+    <li><b>Small numbers are fragile</b> for single institutions, small countries and early years (1991–1993 hold just 11 papers).</li>
+  </ul>
+  <aside class="notes">
+    <p><b>About 1 min.</b> What this can't show. Volume isn't quality. 71% of papers have no country. Interdisciplinary work is undercounted by the primary-category rule. Collaborations get credited to one place. Researchers without preprints and non-English venues are under-represented. And small groups, like single institutions, rest on few papers.</p>
+  </aside>
+</section>
+
+<section class="prose step closing" data-step="close">
+  <p class="eyebrow">Takeaways</p>
+  <h2>Why I visualized the data this way</h2>
+  <ol class="takeaways">
+    <li>The timeline's shape comes from <b>how the database was filled</b>: 486 papers for 2016–2025 vs 48,309 for 2026.</li>
+    <li>The topic mix moved from <b>Information Theory (15%)</b> in the backfill to <b>Machine Learning, AI and Computer Vision</b> in 2026.</li>
+    <li>The 2026 map depends on the source: <b>China 19% with all sources, U.S. 32% with arXiv only</b>.</li>
+    <li>Only <b>29%</b> of papers list a country, and almost none before 2009.</li>
+  </ol>
+  <p class="lede">My audience needs to compare topics and explore geography, but they also need to see where the data is thin. Every design choice either supports one of those tasks or prevents a misleading reading.</p>
+  <p class="sources">Data: <a href="https://research-discovery-network.onrender.com/" target="_blank" rel="noopener">Research Discovery Network</a> (snapshot Nov 29, 2026), built from the <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener">arXiv API</a> and <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>. Code: <a href="https://github.com/Rmot1202/research-discovery-network" target="_blank" rel="noopener">GitHub repository</a>. Map: <a href="https://github.com/vega/vega-datasets" target="_blank" rel="noopener">vega-datasets world-110m</a>; centroids from <a href="https://github.com/google/dspl" target="_blank" rel="noopener">Google DSPL</a>. Colors: Okabe–Ito colorblind-safe palette.</p>
+  <aside class="notes">
+    <p><b>About 45 s.</b> Four takeaways: the timeline reflects collection, the topic mix moved toward ML and vision, the map depends on the source, and most papers can't be mapped at all.</p>
+    <p>So, why did I visualize the data this way? My audience needs to compare topics and explore geography, but they also need to see where the data is thin. Every design choice either supports one of those tasks or prevents a misleading reading. Thank you. I'm happy to take questions.</p>
+    <p><i>Backup:</i> Why the whole database? So every number is a count, not an estimate, and small groups aren't distorted by sampling. Why not a log scale? Linear is more honest for this audience, and annotations explain the spike.</p>
+  </aside>
+</section>
+
+</main>
+
+<div id="notesPanel" class="notes-panel" hidden aria-live="polite">
+  <div class="notes-panel__bar"><span id="notesTitle">Speaker notes</span><span id="notesTimer" class="timer">00:00</span><button id="notesClose" class="pill" aria-label="Close speaker notes">Close</button></div>
+  <div id="notesBody" class="notes-panel__body"></div>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
