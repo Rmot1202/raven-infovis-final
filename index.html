@@ -350,6 +350,52 @@
   </aside>
 </section>
 
+<!-- ================= CODE EVIDENCE ================= -->
+<section class="prose step code-evidence" data-step="code-evidence">
+  <p class="eyebrow">The claim, in code</p>
+  <h2>Collection choices become chart patterns</h2>
+  <p>The numbers are real counts, but the code defines what can enter each comparison. These three rules show why this is a picture of the collected dataset—not a complete census of computer science research.</p>
+  <div class="code-grid">
+    <article class="code-card">
+      <h3>1 · Separate collection periods</h3>
+      <pre><code>def era(year):
+    if year &lt;= 2015:
+        return "Backfill 1991–2015"
+    if year &lt;= 2025:
+        return "Sparse 2016–2025"
+    return "2026 (partial)"</code></pre>
+      <p>The timeline is grouped by collection era, so a decade with almost no records is not presented as a decade-long research decline.</p>
+    </article>
+    <article class="code-card">
+      <h3>2 · Keep missing coverage visible</h3>
+      <pre><code>df["has_country"] = df["country"].notna()
+df["coverage"] = np.where(
+    df["has_country"],
+    "Country documented",
+    "Not documented"
+)</code></pre>
+      <p>Missing countries remain a category, not a zero or an invisible omission. The map can only describe papers with documented countries.</p>
+    </article>
+    <article class="code-card">
+      <h3>3 · Count each paper once by primary topic</h3>
+      <pre><code>KEYS = ["year", "era", "primary_category", ...]
+viz = (
+    df[KEYS]
+    .groupby(KEYS, dropna=False)
+    .size()
+    .reset_index(name="papers")
+)</code></pre>
+      <p>Each paper contributes to one primary category. Counting every listed category instead would inflate topic totals and change the picture.</p>
+    </article>
+  </div>
+  <p class="code-source">Adapted from the project’s analysis notebook; abbreviated for readability.</p>
+  <aside class="notes">
+    <p><b>About 40 s.</b> Here is the claim in the actual analysis rules. First, papers are labeled by collection period, and the timeline is grouped on that period so it does not draw a false continuous trend across the missing years.</p>
+    <p>Second, the code keeps missing country information explicit as “Not documented.” The map only includes the documented portion, so it cannot stand in for all papers.</p>
+    <p>Third, the topic counts use one primary category per paper. These are reasonable choices for a readable comparison, but they shape what the charts can say. That is why I describe this as the shape of the collection, not the shape of all computer science research.</p>
+  </aside>
+</section>
+
 <!-- ================= PROCESS ================= -->
 <section class="prose step" data-step="process">
   <p class="eyebrow">Design process</p>
