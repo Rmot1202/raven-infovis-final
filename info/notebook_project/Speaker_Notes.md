@@ -4,6 +4,8 @@ Raven Mott · Information Visualization Final Presentation · target 8–10 minu
 
 Show these on screen while you talk: `outputs/research_discovery_dashboard.html` (live demo), `outputs/wireframe_v0.png`, and the notebook sections named in each part.
 
+The website now has a collapsed **Show code for this step** excerpt on every story step. Open the excerpt when explaining the related chart or data choice. The prototype example is explicitly marked as an illustrative anti-pattern; the other excerpts are adapted from the analysis notebook or site implementation.
+
 ---
 
 ## 1. Problem and dataset (about 1 min 15 s)
@@ -58,7 +60,7 @@ Show these on screen while you talk: `outputs/research_discovery_dashboard.html`
 
 ## 6. Feedback and revisions (about 1 min)
 
-**Show:** Section 7, your filled-in feedback log.
+**Show:** Section 7. Summarize only feedback you actually collected; leave the prompts blank if you have not run reviews.
 
 > Fill this part in after your review sessions. Only describe feedback you actually received.
 
@@ -69,12 +71,13 @@ Show these on screen while you talk: `outputs/research_discovery_dashboard.html`
 
 ## 7. Code evidence: collection choices shape the charts (about 40 s)
 
-**Show:** the website's "The claim, in code" slide.
+**Show:** the website's "The claim, in code" slide, plus the expandable code excerpt on each relevant story step.
 
-- "These are short excerpts from my analysis notebook, not code added just to decorate the story."
+- "Each step has an expandable code excerpt tied to the chart or data decision on screen. These excerpts make the method inspectable instead of asking the audience to take my explanation on trust."
 - "The `era` function labels the backfill, the sparse 2016–2025 period and the partial 2026 import. The timeline groups by era, which is why the missing years do not become a continuous line that looks like a research decline."
 - "The coverage code keeps missing country data as 'Not documented.' The map only shows records with documented countries, so it describes a subset of the collection."
 - "The aggregation groups by one primary category per paper. That's useful for comparing topics, but it does not represent every field listed on interdisciplinary papers."
+- "The prototype slide labels its year-only line as an illustrative anti-pattern; it is not presented as the exact original prototype source."
 - "These rules are why my conclusion is specifically about the collection: the measured picture depends on what was imported and how each record was classified."
 
 ## 8. Key findings (about 1 min)

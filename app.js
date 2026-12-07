@@ -8,6 +8,111 @@ const ERA = y => (y <= 2015 ? 0 : y <= 2025 ? 1 : 2);
 const ERA_NAMES = ["Backfill 1991–2015", "Gap 2016–2025", "2026 (to Nov 29)"];
 const SRC_NAMES = ["arXiv", "OpenAlex"];
 const UNIT = 25; // papers per dot
+const STEP_CODE = {
+  hero: ["Notebook · preparing the records", `df = raw.rename(columns={"arxiv_id": "paper_id"}).copy()`],
+  cloud: ["Notebook · de-duplicating", `df = df.drop_duplicates("paper_id")
+df["title_key"] = df["title"].str.lower().str.replace(r"[^a-z0-9]+", " ", regex=True).str.strip()
+df = df.sort_values("source").drop_duplicates("title_key", keep="first")`],
+  source: ["Notebook · recording source", `df["source_label"] = df["source"].map({"arxiv": "arXiv", "openalex": "OpenAlex"})
+df.groupby("source_label").size()`],
+  coverage: ["Notebook · retaining missingness", `df["has_country"] = df["country"].notna()
+df["coverage"] = np.where(df["has_country"], "Country documented", "Not documented")`],
+  eras: ["Notebook · labeling collection periods", `def era(y):
+    if y <= 2015: return "Backfill 1991–2015"
+    if y <= 2025: return "Sparse 2016–2025"
+    return "2026 (partial, to Nov 29)"
+
+df["era"] = df["year"].map(era)`],
+  v1: ["Illustrative anti-pattern · not the final chart code", `# Aggregating by year alone hides collection breaks
+yearly = df.groupby("year").size()
+ax.plot(yearly.index, yearly.values)`],
+  revised: ["Notebook · separating the line by collection period", `line = linked(topic_f=True).transform_aggregate(
+    est="sum(papers)", groupby=["year", "era"]
+).mark_line().encode(detail="era:N")`],
+  backfill: ["Notebook · selecting the backfill", `back = df[df.era == ERA_ORDER[0]]
+back.groupby("year").size()`],
+  y2026: ["Notebook · inspecting the partial import", `now = df[df.era == ERA_ORDER[2]]
+now.groupby("month").size()`],
+  "time-design": ["Notebook · timeline channels", `y=alt.Y("est:Q", title="Papers in the collection"),
+detail="era:N",
+tooltip=["year", "era", "est"]`],
+  "t-all": ["Notebook · topic shares", `tb, tn = shares(back, "primary_category"), shares(now, "primary_category")
+all_topics = shares(df, "primary_category")`],
+  "t-back": ["Notebook · backfill topic shares", `back = df[df.era == ERA_ORDER[0]]
+tb = shares(back, "primary_category")`],
+  "t-2026": ["Notebook · 2026 topic shares", `now = df[df.era == ERA_ORDER[2]]
+tn = shares(now, "primary_category")`],
+  "t-design": ["Notebook · ranking the top 15", `est="sum(papers)", groupby=["primary_category", "category_label"]
+).transform_window(rank="rank()", sort=[alt.SortField("est", order="descending")])
+.transform_filter("datum.rank <= 15")`],
+  "c-era": ["Notebook · coverage by collection period", `summary = df.groupby("era").agg(
+    papers=("paper_id", "size"),
+    pct_country=("has_country", "mean")
+)`],
+  "c-src": ["Notebook · comparing source coverage", `df.groupby("source_label").has_country.mean() * 100`],
+  "c-design": ["Notebook · calculating each share", `est="sum(papers)", groupby=["era", "coverage"]
+).transform_joinaggregate(total="sum(est)", groupby=["era"])
+.transform_calculate(share="datum.est / datum.total")`],
+  "m-back": ["Notebook · countries in the backfill", `cb = shares(back[back.has_country], "country")
+cb.head(4)`],
+  "m-2026": ["Notebook · countries in 2026", `cn = shares(now[now.has_country], "country")
+cn.head(4)`],
+  "m-arxiv": ["Notebook · arXiv-only comparison", `now_arx = now[(now.source == "arxiv") & now.has_country]
+shares(now_arx, "country").head(4)`],
+  "m-design": ["Notebook · mapping documented countries only", `bubbles = linked(True, True).transform_filter(
+    "datum.has_country == 1"
+).transform_aggregate(est="sum(papers)", groupby=["country", "lat", "lon"])
+.mark_circle()`],
+  "i-back": ["Notebook · institutions with documented names", `inst = linked(True, True).transform_filter(
+    "isValid(datum.institution_clean)"
+).transform_aggregate(est="sum(papers)", groupby=["institution_clean", "country"])`],
+  "i-2026": ["Notebook · ranking 2026 institutions", `now = df[df.era == ERA_ORDER[2]]
+now.groupby(["institution_clean", "country"]).size().sort_values(ascending=False).head(15)`],
+  "i-design": ["Notebook · limiting the institution ranking", `transform_window(rank="row_number()", sort=[alt.SortField("est", order="descending")])
+.transform_filter("datum.rank <= 15")`],
+  explore: ["Notebook · linked filters", `src_filter = "src == 'All' || datum.source_label == src"
+years = alt.selection_interval(name="years", encodings=["x"])
+topic = alt.selection_point(name="topic", fields=["primary_category"], on="click", clear="dblclick")`],
+  "code-evidence": ["Notebook · one paper count per grouped record", `viz = df[KEYS].groupby(KEYS, dropna=False).size().reset_index(name="papers")
+print(f"{len(df):,} papers -> {len(viz):,} aggregated rows")`],
+  process: ["Notebook · the corrected timeline", `est="sum(papers)", groupby=["year", "era"]
+).mark_line().encode(detail="era:N")`],
+  ethics: ["Notebook · keeping limits measurable", `country_coverage = df["has_country"].mean()
+mapped_papers = df[df["has_country"]]
+multi_category_share = (df["categories"].apply(len) > 1).mean()`],
+  close: ["Notebook · comparing collection periods", `print(f"{df.year.between(2016, 2025).sum():,} papers for 2016–2025")
+print(f"{(df.year == 2026).sum():,} papers for 2026")
+print(f"Country documented for {df.has_country.mean():.0%} of papers")`]
+};
+
+function attachStepCode() {
+  document.querySelectorAll(".step[data-step]").forEach(step => {
+    const example = STEP_CODE[step.dataset.step];
+    if (!example) return;
+    const details = document.createElement("details");
+    details.className = "step-code";
+    const summary = document.createElement("summary");
+    summary.textContent = "Show code for this step";
+    const label = document.createElement("p");
+    label.className = "step-code__label";
+    label.textContent = example[0];
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = example[1];
+    pre.append(code);
+    details.append(summary, label, pre);
+    const notes = step.querySelector(":scope > aside.notes");
+    step.insertBefore(details, notes || null);
+    if (notes) {
+      const cue = document.createElement("p");
+      const lead = document.createElement("b");
+      lead.textContent = "Code cue: ";
+      cue.append(lead, document.createTextNode(`Expand the code excerpt: ${example[0]}.`));
+      notes.append(cue);
+    }
+  });
+}
+attachStepCode();
 
 const tip = document.getElementById("tip");
 function showTip(ev, html) {
