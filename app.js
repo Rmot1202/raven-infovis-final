@@ -73,8 +73,6 @@ now.groupby(["institution_clean", "country"]).size().sort_values(ascending=False
   explore: ["Notebook · linked filters", `src_filter = "src == 'All' || datum.source_label == src"
 years = alt.selection_interval(name="years", encodings=["x"])
 topic = alt.selection_point(name="topic", fields=["primary_category"], on="click", clear="dblclick")`],
-  "code-evidence": ["Notebook · one paper count per grouped record", `viz = df[KEYS].groupby(KEYS, dropna=False).size().reset_index(name="papers")
-print(f"{len(df):,} papers -> {len(viz):,} aggregated rows")`],
   process: ["Notebook · the corrected timeline", `est="sum(papers)", groupby=["year", "era"]
 ).mark_line().encode(detail="era:N")`],
   ethics: ["Notebook · keeping limits measurable", `country_coverage = df["has_country"].mean()

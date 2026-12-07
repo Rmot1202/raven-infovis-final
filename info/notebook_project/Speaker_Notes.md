@@ -69,18 +69,7 @@ The website shows the matching code excerpt automatically on each active story s
 - "[Reviewer 2] noticed ___, so I ___."
 - "The main lesson was ___."
 
-## 7. Code evidence: collection choices shape the charts (about 40 s)
-
-**Show:** the website's "The claim, in code" slide, plus the automatically displayed code excerpt on each story step.
-
-- "Each step has an expandable code excerpt tied to the chart or data decision on screen. These excerpts make the method inspectable instead of asking the audience to take my explanation on trust."
-- "The `era` function labels the backfill, the sparse 2016–2025 period and the partial 2026 import. The timeline groups by era, which is why the missing years do not become a continuous line that looks like a research decline."
-- "The coverage code keeps missing country data as 'Not documented.' The map only shows records with documented countries, so it describes a subset of the collection."
-- "The aggregation groups by one primary category per paper. That's useful for comparing topics, but it does not represent every field listed on interdisciplinary papers."
-- "The prototype slide labels its year-only line as an illustrative anti-pattern; it is not presented as the exact original prototype source."
-- "These rules are why my conclusion is specifically about the collection: the measured picture depends on what was imported and how each record was classified."
-
-## 8. Key findings (about 1 min)
+## 7. Key findings (about 1 min)
 
 **Show:** Section 9, "What the data shows".
 
@@ -89,7 +78,7 @@ The website shows the matching code excerpt automatically on each active story s
 - **Source bias:** "OpenAlex records list a country more than twice as often as arXiv records, 53% vs. 24%. In 2026 only 5% of arXiv papers list a country. That changes which country appears to lead."
 - **Coverage:** "Only 29% of papers list a country, and almost none before 2009."
 
-## 9. Limitations, ethics and close (about 1 min)
+## 8. Limitations, ethics and close (about 1 min)
 
 **Show:** Section 10.
 

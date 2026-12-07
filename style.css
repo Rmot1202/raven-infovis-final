@@ -106,14 +106,6 @@ svg text { font-family: var(--sans); fill: var(--ink); }
 .prose { max-width: 920px; margin: 0 auto; padding: 96px var(--left) 72px; border-top: 1px solid var(--rule); }
 .wire { margin: 18px 0 24px; } .wire img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
 .wire figcaption { font: 400 var(--t-sm) var(--sans); color: var(--muted); margin-top: 6px; }
-.code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 10px; }
-.code-card { min-width: 0; padding: 16px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
-.code-card:last-child { grid-column: 1 / -1; }
-.code-card h3 { margin: 0 0 10px; font: 600 var(--t-sm)/1.4 var(--sans); }
-.code-card pre { overflow-x: auto; margin: 0 0 10px; padding: 12px; border-radius: 4px; background: #1b1b1b; color: #f2f0eb; font: 400 var(--t-xs)/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4; }
-.code-card code { font: inherit; }
-.code-card p, .code-source { margin: 0; font-size: var(--t-sm); }
-.code-source { color: var(--muted); font-style: italic; }
 table.rev { width: 100%; border-collapse: collapse; font: 400 var(--t-sm)/1.45 var(--sans); }
 table.rev th { text-align: left; font-weight: 600; border-bottom: 2px solid var(--ink); padding: 8px 10px 8px 0; }
 table.rev td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
@@ -147,8 +139,6 @@ table.rev td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; ve
   .masthead .kicker { display: none; }
   .masthead { gap: 10px; }
   dl.design { grid-template-columns: 1fr; gap: 2px; } dl.design dd { margin-bottom: 8px; }
-  .code-grid { grid-template-columns: 1fr; }
-  .code-card:last-child { grid-column: auto; }
   table.rev { font-size: var(--t-xs); }
   .notes-panel { left: 8px; right: 8px; bottom: 8px; width: auto; }
 }
