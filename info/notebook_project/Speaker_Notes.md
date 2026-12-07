@@ -4,7 +4,7 @@ Raven Mott · Information Visualization Final Presentation · target 8–10 minu
 
 Show the live story website while you present; use the coordinated explorer for the interaction demo.
 
-The website shows the matching code excerpt automatically on each active story step. Each excerpt is copied verbatim from the indicated notebook cell; the removed reviewer-feedback prompt is not included.
+The website shows a matching code excerpt on each story step through the design-process section. Each excerpt is copied verbatim from the indicated notebook cell.
 
 ---
 
@@ -78,7 +78,7 @@ The website shows the matching code excerpt automatically on each active story s
 
 ## Code excerpt explanations
 
-Use these prompts when each active slide's code is visible. Cell numbers refer to `Research_Discovery_InfoVis_Final.ipynb`.
+Use these prompts when code is visible on the story steps through the design-process section. Cell numbers refer to `Research_Discovery_InfoVis_Final.ipynb`.
 
 ### Opening and timeline
 
@@ -115,8 +115,6 @@ Use these prompts when each active slide's code is visible. Cell numbers refer t
 
 - **Explorer / `explore` (cell 16):** Defines source, year-range, and topic selections that coordinate the views.
 - **Design process / `process` (cell 11):** The loop draws the wireframe boxes and labels from their position and description data.
-- **Limitations / `ethics` (cell 6):** Measures what share of records list multiple categories, evidence for the primary-category limitation.
-- **Takeaway / `close` (cell 35):** Compares counts in the sparse decade and partial 2026 import; this is collection volume, not total research activity.
 
 ---
 

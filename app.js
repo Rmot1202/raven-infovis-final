@@ -51,9 +51,7 @@ years = alt.selection_interval(name="years", encodings=["x"])
 topic = alt.selection_point(name="topic", fields=["primary_category"], on="click", clear="dblclick")`, "These are the notebook's source filter, drag interval on the x-axis, and topic click selection. Together they let one choice filter the coordinated views."],
   process: ["Notebook cell 11 · drawing the wireframe", `for x, y, w, h, t in boxes:
     ax.add_patch(patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4", fill=False, lw=1.6, ls="--", ec="#333"))
-    ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=10)`, "This loop draws each wireframe region from the component descriptions, making the planned reading order visible before building the charts."],
-  ethics: ["Notebook cell 6 · measuring multi-category records", `print("Multi-category papers:", f"{(df.categories.apply(len) > 1).mean():.0%}")`, "This calculates the share of papers with more than one category. It explains why primary-category counts cannot fully represent interdisciplinary work."],
-  close: ["Notebook cell 35 · comparing collection totals", `print(f"   {df.year.between(2016, 2025).sum():,} papers for 2016–2025 vs {(df.year == 2026).sum():,} for 2026 alone.")`, "These counts quantify how sparse the intervening decade is relative to the partial 2026 import. This supports a statement about collection volume, not research activity overall."]
+    ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=10)`, "This loop draws each wireframe region from the component descriptions, making the planned reading order visible before building the charts."]
 };
 
 function attachStepCode() {
