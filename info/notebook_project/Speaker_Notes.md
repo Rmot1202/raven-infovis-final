@@ -4,6 +4,8 @@ Raven Mott · Information Visualization Final Presentation · target 8–10 minu
 
 Show the live story website while you present; use the coordinated explorer for the interaction demo.
 
+The website shows the matching code excerpt automatically on each active story step. Each excerpt is copied verbatim from the indicated notebook cell; the removed reviewer-feedback prompt is not included.
+
 ---
 
 ## 1. Problem and dataset (about 1 min 15 s)
@@ -25,7 +27,16 @@ Show the live story website while you present; use the coordinated explorer for 
 - "I designed for six tasks: rank topics, examine change over time, explore geography, rank institutions, judge how reliable the affiliation data is, and compare record sources."
 - "That fifth task, judging reliability, shaped a lot of my design decisions, as you'll see."
 
-## 3. Major design decisions (about 1 min 30 s)
+## 3. Design process: wireframe to prototype (about 1 min 15 s)
+
+**Show:** the wireframe image, then the rejected prototype v1 chart.
+
+- "I started with this wireframe. It sets the reading order: time first for context, then topics, then geography and institutions."
+- "I deliberately put the coverage panel next to the map, so any claim about geography is always read alongside how much data supports it."
+- "This is my first prototype, and I rejected it. It draws one continuous line of yearly counts with no annotations."
+- "It misleads in three ways. The line connects 2015 straight to 2026, which hides that almost nothing from 2016 to 2025 was collected. The 2015 drop looks like a decline, but the import just stopped mid-year. And the 2026 spike looks like research growth, but it actually comes from a new daily import process."
+
+## 4. Major design decisions (about 1 min 30 s)
 
 **Show:** Section 5 previews, or point to each view in the dashboard.
 
@@ -36,7 +47,7 @@ Show the live story website while you present; use the coordinated explorer for 
 - **Institution ranking.** "This uses the same bar encoding as the topic chart, so both rankings are read the same way."
 - "Every view uses one colorblind-safe blue from the Okabe–Ito palette. Selection is shown by lightness, not by a different hue."
 
-## 4. Final visualization and interaction: live demo (about 2 min)
+## 5. Final visualization and interaction: live demo (about 2 min)
 
 **Show:** the dashboard HTML in a browser. Do each step slowly.
 
@@ -47,7 +58,7 @@ Show the live story website while you present; use the coordinated explorer for 
 5. **Hover a bar or circle.** "Tooltips show exact counts, so viewers can tell when a result rests on very few papers."
 6. "Double-click clears a selection."
 
-## 5. Key findings (about 1 min)
+## 6. Key findings (about 1 min)
 
 **Show:** Section 9, "What the data shows".
 
@@ -56,9 +67,56 @@ Show the live story website while you present; use the coordinated explorer for 
 - **Source bias:** "OpenAlex records list a country more than twice as often as arXiv records, 53% vs. 24%. In 2026 only 5% of arXiv papers list a country. That changes which country appears to lead."
 - **Coverage:** "Only 29% of papers list a country, and almost none before 2009."
 
-## 6. Closing
+## 7. Limitations, ethics and close (about 1 min)
 
-- **Close:** "This story has shown how the collected papers are distributed across topics, time and geography. Thank you. I'm happy to take questions."
+- "This visualization shows how many papers were *collected*, not research quality or impact."
+- "71% of papers can't appear on the map, so the coverage panel keeps them visible as a share."
+- "Each paper is counted once, under its primary category, even though 60% list more than one. That under-represents interdisciplinary work."
+- "Each paper stores only one country, so international collaborations get credited to a single place."
+- "arXiv and affiliation extraction favor English-language, well-indexed institutions, so some regions and researchers are missing."
+- **Close:** "Why did I visualize the data this way? My audience needs to compare topics and explore geography, but they also need to see where the data is thin. Thank you. I'm happy to take questions."
+
+## Code excerpt explanations
+
+Use these prompts when each active slide's code is visible. Cell numbers refer to `Research_Discovery_InfoVis_Final.ipynb`.
+
+### Opening and timeline
+
+- **Title / `hero` (cell 5):** Renames the downloaded record ID consistently; it does not sample or reduce the dataset.
+- **Collection size / `cloud` (cell 5):** Removes duplicate IDs, normalizes titles, then deduplicates matching titles; sorting makes arXiv the preferred record when sources overlap.
+- **Sources / `source` (cell 5):** Gives the two stored source values readable labels so their records can be compared.
+- **Affiliation warning / `coverage` (cell 5):** Creates a country-presence flag and an explicit "Not documented" label; missing countries are retained.
+- **Collection eras / `eras` (cell 5):** Assigns years to backfill, sparse-gap, or partial-2026 periods.
+- **Rejected first draft / `v1` (cell 13):** Aggregates only by year for the continuous prototype line. The notebook labels it misleading because it hides the collection gap and partial years.
+- **Revised timeline / `revised` (cell 18):** Aggregates by both year and era; the detail channel separates the collection periods.
+- **Backfill and 2026 / `backfill`, `y2026` (cell 35):** Splits the data into older backfill and 2026 before comparing topic shares. The 2026 subset is partial.
+- **Timeline design / `time-design` (cell 18):** Uses era as the line grouping so the gap is not mistaken for continuity.
+
+### Topic ranking
+
+- **Overall comparison / `t-all` (cell 35):** Counts each value in the selected field, divides by the subset total, and sorts the shares.
+- **Backfill / `t-back` (cell 35):** The first result, `tb`, is the primary-category share distribution for backfill papers.
+- **2026 / `t-2026` (cell 35):** The second result, `tn`, is the topic distribution for the partial 2026 set.
+- **Ranking design / `t-design` (cell 20):** Ranks aggregated primary-category totals and filters to the top 15.
+
+### Coverage and geography
+
+- **Coverage by era / `c-era` (cell 6):** Counts papers per era and averages the country-presence flag; that average is the documented share.
+- **Coverage by source / `c-src` (cell 6):** Averages the flag by source and converts it to a percentage.
+- **100% bars / `c-design` (cell 22):** Divides each documented/not-documented count by its era total to calculate the bar segment share.
+- **Backfill map / `m-back` (cell 35):** Ranks countries among backfill papers with a documented country only.
+- **2026 map / `m-2026` (cell 35):** Applies the same documented-country denominator to the 2026 subset.
+- **arXiv-only map / `m-arxiv` (cell 35):** Restricts the 2026 comparison to arXiv rows that have a country; it is a small subset.
+- **Map design / `m-design` (cell 24):** Filters out undocumented countries, aggregates by country and coordinates, then creates circle marks.
+- **Backfill institutions / `i-back` (cell 26):** Excludes invalid institution names, aggregates paper counts by institution and country, and ranks the results.
+- **2026 institution ranking / `i-2026`, `i-design` (cell 26):** Applies descending rank and the top-15 filter after the year selection narrows the records.
+
+### Interaction and restored sections
+
+- **Explorer / `explore` (cell 16):** Defines source, year-range, and topic selections that coordinate the views.
+- **Design process / `process` (cell 11):** The loop draws the wireframe boxes and labels from their position and description data.
+- **Limitations / `ethics` (cell 6):** Measures what share of records list multiple categories, evidence for the primary-category limitation.
+- **Takeaway / `close` (cell 35):** Compares counts in the sparse decade and partial 2026 import; this is collection volume, not total research activity.
 
 ---
 
