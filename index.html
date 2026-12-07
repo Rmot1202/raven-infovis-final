@@ -350,66 +350,6 @@
   </aside>
 </section>
 
-<!-- ================= PROCESS ================= -->
-<section class="prose step" data-step="process">
-  <p class="eyebrow">Design process</p>
-  <h2>From sketch to prototype to revision</h2>
-  <figure class="wire"><img src="assets/wireframe_v0.png" alt="Initial wireframe: timeline across the top, topic ranking and coverage in the middle, map and institution ranking at the bottom" width="1650" height="975" loading="lazy"><figcaption>Wireframe v0. Time comes first for context, then topics, then geography. Coverage sits beside the map.</figcaption></figure>
-  <table class="rev">
-    <thead><tr><th>Problem found in the prototype</th><th>What I changed</th><th>Why</th></tr></thead>
-    <tbody>
-      <tr><td>Line bridged the 2016–2025 gap</td><td>Broke the line by collection period and shaded the gap</td><td>Missing collection must not look like a trend</td></tr>
-      <tr><td>Topic totals counted every listed category</td><td>Count each paper once, under its primary category</td><td>Full counting inflated totals 1.87×</td></tr>
-      <tr><td>2026 spike and 2015 dip</td><td>Partial-year annotations</td><td>Prevent "boom" and "decline" readings</td></tr>
-      <tr><td>Map alone implied which countries "lead CS"</td><td>Coverage panel beside the map, plus a source toggle</td><td>Geographic claims are read alongside their coverage</td></tr>
-      <tr><td>Rainbow topic colors</td><td>One blue; lightness for selection</td><td>40 hues can't be told apart; colorblind-safe</td></tr>
-    </tbody>
-  </table>
-  <div class="todo">
-    <p class="eyebrow">Reviewer feedback</p>
-    <p><b>Add your 2–3 reviewers here before presenting.</b> For each: what task they tried, what confused them, what you changed and why. Example tasks: find the largest 2026 topic; explain the 2016–2025 gap; judge how reliable the map is.</p>
-  </div>
-  <aside class="notes">
-    <p><b>About 1 min.</b> This is my process: the wireframe I started from, and the table of revisions I made after testing the prototype against the tasks.</p>
-    <p>Then my reviewers: [Reviewer 1] tried ___ and was confused by ___, so I changed ___. [Reviewer 2] noticed ___, so I ___. Only describe feedback you actually received.</p>
-  </aside>
-</section>
-
-<!-- ================= ETHICS + CLOSE ================= -->
-<section class="prose step" data-step="ethics">
-  <p class="eyebrow">Limits and ethics</p>
-  <h2>What this picture can't show</h2>
-  <ul class="limits">
-    <li><b>Volume isn't quality.</b> These charts count collected papers, not impact or importance.</li>
-    <li><b>71% of papers can't be mapped.</b> They have no documented country, so the coverage panel keeps them visible.</li>
-    <li><b>Interdisciplinary work is undercounted.</b> 60% of papers list several categories, but each counts once, under its primary category.</li>
-    <li><b>Collaboration is invisible.</b> Each paper stores one country, so international teams are credited to a single place.</li>
-    <li><b>Who's missing:</b> researchers who don't post preprints, non-English venues, institutions that affiliation extraction didn't recognize, and everything published 2016–2025.</li>
-    <li><b>Small numbers are fragile</b> for single institutions, small countries and early years (1991–1993 hold just 11 papers).</li>
-  </ul>
-  <aside class="notes">
-    <p><b>About 1 min.</b> What this can't show. Volume isn't quality. 71% of papers have no country. Interdisciplinary work is undercounted by the primary-category rule. Collaborations get credited to one place. Researchers without preprints and non-English venues are under-represented. And small groups, like single institutions, rest on few papers.</p>
-  </aside>
-</section>
-
-<section class="prose step closing" data-step="close">
-  <p class="eyebrow">Takeaways</p>
-  <h2>Why I visualized the data this way</h2>
-  <ol class="takeaways">
-    <li>The timeline's shape comes from <b>how the database was filled</b>: 486 papers for 2016–2025 vs 48,309 for 2026.</li>
-    <li>The topic mix moved from <b>Information Theory (15%)</b> in the backfill to <b>Machine Learning, AI and Computer Vision</b> in 2026.</li>
-    <li>The 2026 map depends on the source: <b>China 19% with all sources, U.S. 32% with arXiv only</b>.</li>
-    <li>Only <b>29%</b> of papers list a country, and almost none before 2009.</li>
-  </ol>
-  <p class="lede">My audience needs to compare topics and explore geography, but they also need to see where the data is thin. Every design choice either supports one of those tasks or prevents a misleading reading.</p>
-  <p class="sources">Data: <a href="https://research-discovery-network.onrender.com/" target="_blank" rel="noopener">Research Discovery Network</a> (snapshot Nov 29, 2026), built from the <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener">arXiv API</a> and <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>. Code: <a href="https://github.com/Rmot1202/research-discovery-network" target="_blank" rel="noopener">GitHub repository</a>. Map: <a href="https://github.com/vega/vega-datasets" target="_blank" rel="noopener">vega-datasets world-110m</a>; centroids from <a href="https://github.com/google/dspl" target="_blank" rel="noopener">Google DSPL</a>. Colors: Okabe–Ito colorblind-safe palette.</p>
-  <aside class="notes">
-    <p><b>About 45 s.</b> Four takeaways: the timeline reflects collection, the topic mix moved toward ML and vision, the map depends on the source, and most papers can't be mapped at all.</p>
-    <p>So, why did I visualize the data this way? My audience needs to compare topics and explore geography, but they also need to see where the data is thin. Every design choice either supports one of those tasks or prevents a misleading reading. Thank you. I'm happy to take questions.</p>
-    <p><i>Backup:</i> Why the whole database? So every number is a count, not an estimate, and small groups aren't distorted by sampling. Why not a log scale? Linear is more honest for this audience, and annotations explain the spike.</p>
-  </aside>
-</section>
-
 </main>
 
 <div id="notesPanel" class="notes-panel" hidden aria-live="polite">
@@ -420,6 +360,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="app.js?v=notebook-code-notes-20261206"></script>
+<script src="app.js?v=streamlined-story-20261206"></script>
 </body>
 </html>

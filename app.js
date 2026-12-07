@@ -8,84 +8,6 @@ const ERA = y => (y <= 2015 ? 0 : y <= 2025 ? 1 : 2);
 const ERA_NAMES = ["Backfill 1991–2015", "Gap 2016–2025", "2026 (to Nov 29)"];
 const SRC_NAMES = ["arXiv", "OpenAlex"];
 const UNIT = 25; // papers per dot
-const STEP_CODE = {
-  hero: ["Notebook cell 5 · preparing the records", `df = raw.rename(columns={"arxiv_id": "paper_id"}).copy()`, "The notebook copies the downloaded table and gives the identifier a consistent name. This line does not filter or sample the papers."],
-  cloud: ["Notebook cell 5 · de-duplicating", `df = df.drop_duplicates("paper_id")
-df["title_key"] = df["title"].str.lower().str.replace(r"[^a-z0-9]+", " ", regex=True).str.strip()
-df = df.sort_values("source").drop_duplicates("title_key", keep="first")   # 'arxiv' sorts before 'openalex'`, "The first line removes repeated IDs. The next two normalize titles and remove cross-source duplicates, preferring arXiv because of the source sort."],
-  source: ["Notebook cell 5 · preserving the record source", `df["source_label"] = df["source"].map({"arxiv": "arXiv", "openalex": "OpenAlex"})`, "This maps the stored source values to readable labels, allowing the notebook to compare arXiv and OpenAlex records separately."],
-  coverage: ["Notebook cell 5 · retaining missing country data", `df["has_country"] = df["country"].notna()
-df["coverage"] = np.where(df["has_country"], "Country documented", "Not documented")`, "The first line flags whether a country exists. The second explicitly labels both cases, so missing geography stays visible rather than being mistaken for zero."],
-  eras: ["Notebook cell 5 · labeling collection periods", `def era(y):
-    if y <= 2015: return "Backfill 1991–2015"
-    if y <= 2025: return "Sparse 2016–2025"
-    return "2026 (partial, to Nov 29)"`, "This assigns each publication year to a collection period. The final label explicitly marks the 2026 snapshot as partial."],
-  v1: ["Notebook cell 13 · rejected prototype", `v1 = df.groupby("year").size().reindex(range(1991, 2027), fill_value=0).reset_index(name="papers")`, "The prototype groups counts by year only, so its line does not distinguish the collection gap or collection periods. The notebook itself labels this chart misleading."],
-  revised: ["Notebook cell 18 · breaking the timeline by period", `        est="sum(papers)", groupby=["year", "era"]
-    ).mark_line(point=alt.OverlayMarkDef(size=45, filled=True), color=BLUE, strokeWidth=2.2).encode(`, "The aggregation groups by both year and collection era. The chart then draws the line, so periods remain separate instead of bridging the gap."],
-  backfill: ["Notebook cell 35 · comparing period topic shares", `tb, tn = shares(back, "primary_category"), shares(now, "primary_category")`, "This computes topic shares separately for the backfill and 2026. On this slide, the first result (`tb`) is the one being discussed."],
-  y2026: ["Notebook cell 35 · selecting the 2026 collection", `back, now = df[df.era == ERA_ORDER[0]], df[df.era == ERA_ORDER[2]]`, "This selects backfill and 2026 records using the notebook's period labels. The 2026 subset is partial, not a full-year sample."],
-  "time-design": ["Notebook cell 18 · timeline marks and grouping", `        detail="era:N",`, "The detail channel separates line paths by era. Nearby lines in the same notebook cell map year to x and collected-paper count to y."],
-  "t-all": ["Notebook cell 35 · calculating topic shares", `def shares(frame, col):
-    s = frame.groupby(col).size(); return (s / s.sum()).sort_values(ascending=False)`, "The helper groups a subset by the requested column, divides each count by the subset total, and sorts the resulting shares from largest to smallest."],
-  "t-back": ["Notebook cell 35 · backfill and 2026 topic shares", `tb, tn = shares(back, "primary_category"), shares(now, "primary_category")`, "The first returned series, `tb`, is the backfill topic distribution; it is calculated using the shared percentage helper."],
-  "t-2026": ["Notebook cell 35 · backfill and 2026 topic shares", `tb, tn = shares(back, "primary_category"), shares(now, "primary_category")`, "The second returned series, `tn`, is the 2026 topic distribution. Comparing it with `tb` describes a difference between collection periods, not necessarily a change in all CS research."],
-  "t-design": ["Notebook cell 20 · ranking the 15 largest topics", `    ).transform_window(rank="rank()", sort=[alt.SortField("est", order="descending")]).transform_filter("datum.rank <= 15").mark_bar().encode(`, "This ranks aggregated topic totals in descending order and filters the display to the top 15 before drawing bars."],
-  "c-era": ["Notebook cell 6 · measuring country coverage by period", `summary = (df.groupby("era").agg(papers=("paper_id", "size"),
-                                 pct_country=("has_country", "mean"),`, "Grouping by era counts papers and averages the true/false country flag. The mean is the documented-country share for each collection period."],
-  "c-src": ["Notebook cell 6 · measuring country coverage by source", `print("Country documented, by source:", (df.groupby("source_label").has_country.mean() * 100).round(1).to_dict())`, "The notebook averages the country-present flag by source and converts it to a percentage, showing that affiliation coverage differs between arXiv and OpenAlex."],
-  "c-design": ["Notebook cell 22 · calculating coverage shares", `    ).transform_joinaggregate(total="sum(est)", groupby=["era"]).transform_calculate(share="datum.est / datum.total")`, "For each era, this calculates the total paper count and divides each coverage segment by that total. The resulting shares form a 100% stacked bar."],
-  "m-back": ["Notebook cell 35 · countries in the two periods", `cb, cn = shares(back[back.has_country], "country"), shares(now[now.has_country], "country")`, "The first series, `cb`, ranks countries only among backfill papers that have a documented country. Papers without a country are not in the map denominator."],
-  "m-2026": ["Notebook cell 35 · countries in the two periods", `cb, cn = shares(back[back.has_country], "country"), shares(now[now.has_country], "country")`, "The second series, `cn`, ranks documented countries in 2026. The code filters to known countries, so interpret this alongside the separate coverage percentage."],
-  "m-arxiv": ["Notebook cell 35 · isolating documented arXiv papers", `now_arx = now[(now.source == "arxiv") & now.has_country]`, "This restricts the 2026 comparison to arXiv records that have a country. Its small subset is why the slide warns that the source-only map has limited coverage."],
-  "m-design": ["Notebook cell 24 · filtering map marks", `    bubbles = linked(True, True).transform_filter(
-        "datum.has_country == 1").transform_aggregate(est="sum(papers)", groupby=["country", "lat", "lon"]
-    ).mark_circle(color=BLUE, opacity=0.65, stroke="white", strokeWidth=0.8).encode(`, "The map filters out records with no documented country, aggregates the rest by country coordinates, then draws proportional circles."],
-  "i-back": ["Notebook cell 26 · filtering and grouping institutions", `    inst = linked(True, True).transform_filter(
-        "isValid(datum.institution_clean)").transform_aggregate(est="sum(papers)", groupby=["institution_clean", "country"]
-    ).transform_window(rank="row_number()", sort=[alt.SortField("est", order="descending")]).transform_filter("datum.rank <= 15").mark_bar(color=BLUE).encode(`, "This removes records without a cleaned institution name, sums records by institution and country, and ranks the results for the bar chart."],
-  "i-2026": ["Notebook cell 26 · ranking documented institutions", `    ).transform_window(rank="row_number()", sort=[alt.SortField("est", order="descending")]).transform_filter("datum.rank <= 15").mark_bar(color=BLUE).encode(`, "After the institution totals are calculated, this ranks them in descending order and keeps the first 15. The active year filter selects the 2026 subset."],
-  "i-design": ["Notebook cell 26 · showing the top 15 institutions", `    ).transform_window(rank="row_number()", sort=[alt.SortField("est", order="descending")]).transform_filter("datum.rank <= 15").mark_bar(color=BLUE).encode(`, "The window transform assigns ranks from paper counts, and the next filter limits the view to the 15 highest-ranked institutions."],
-  explore: ["Notebook cell 16 · linked source, year, and topic controls", `src_filter = "src == 'All' || datum.source_label == src"
-years = alt.selection_interval(name="years", encodings=["x"])
-topic = alt.selection_point(name="topic", fields=["primary_category"], on="click", clear="dblclick")`, "These are the notebook's source filter, drag interval on the x-axis, and topic click selection. Together they let one choice filter the coordinated views."],
-  process: ["Notebook cell 31 · reviewer feedback remains unfilled", `feedback_log = [
-    # {"reviewer": "Reviewer 1 (CS undergrad)", "task": "R3", "observation": "...", "change_made": "...", "why": "..."},
-    # {"reviewer": "Reviewer 2 (non-CS)",       "task": "R2", "observation": "...", "change_made": "...", "why": "..."},
-]`, "The notebook keeps the feedback list empty until real review notes are entered. Do not present the commented examples as actual reviewer feedback."],
-  ethics: ["Notebook cell 6 · checking multi-category papers", `print("Multi-category papers:", f"{(df.categories.apply(len) > 1).mean():.0%}")`, "This calculates the share of records with more than one category. It supports the limitation that using only the primary category omits secondary topics."],
-  close: ["Notebook cell 35 · comparing collection totals", `print(f"   {df.year.between(2016, 2025).sum():,} papers for 2016–2025 vs {(df.year == 2026).sum():,} for 2026 alone.")`, "These counts quantify how sparse the intervening decade is relative to the partial 2026 import. The comparison supports a claim about this dataset's collection history, not research volume overall."]
-};
-
-function attachStepCode() {
-  document.querySelectorAll(".step[data-step]").forEach(step => {
-    const example = STEP_CODE[step.dataset.step];
-    if (!example) return;
-    const details = document.createElement("details");
-    details.className = "step-code";
-    const summary = document.createElement("summary");
-    summary.textContent = "Show code for this step";
-    const label = document.createElement("p");
-    label.className = "step-code__label";
-    label.textContent = example[0];
-    const pre = document.createElement("pre");
-    const code = document.createElement("code");
-    code.textContent = example[1];
-    pre.append(code);
-    details.append(summary, label, pre);
-    const notes = step.querySelector(":scope > aside.notes");
-    step.insertBefore(details, notes || null);
-    if (notes) {
-      const cue = document.createElement("p");
-      const lead = document.createElement("b");
-      lead.textContent = "Code cue: ";
-      cue.append(lead, document.createTextNode(example[2]));
-      notes.append(cue);
-    }
-  });
-}
-attachStepCode();
-
 const tip = document.getElementById("tip");
 function showTip(ev, html) {
   tip.innerHTML = html; tip.hidden = false;
@@ -465,11 +387,7 @@ Promise.all([d3.json("data/papers.json"), d3.json("data/world.json")]).then(([D,
   let current = 0;
   function activate(i) {
     current = i; const el = steps[i];
-    steps.forEach((s, j) => {
-      s.classList.toggle("is-active", j === i);
-      const code = s.querySelector(":scope > .step-code");
-      if (code) code.open = j === i;
-    });
+    steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
     const ch = el.closest(".chapter");
     if (ch) handlers[ch.dataset.chapter].step(el.dataset.step);
     counter.textContent = `${i + 1} / ${steps.length}`;
