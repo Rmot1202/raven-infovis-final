@@ -493,7 +493,11 @@ Promise.all([d3.json("data/papers.json"), d3.json("data/world.json")]).then(([D,
   let current = 0;
   function activate(i) {
     current = i; const el = steps[i];
-    steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
+    steps.forEach((s, j) => {
+      s.classList.toggle("is-active", j === i);
+      const code = s.querySelector(":scope > .step-code");
+      if (code) code.open = j === i;
+    });
     const ch = el.closest(".chapter");
     if (ch) handlers[ch.dataset.chapter].step(el.dataset.step);
     counter.textContent = `${i + 1} / ${steps.length}`;

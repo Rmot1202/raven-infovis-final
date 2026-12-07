@@ -4,7 +4,7 @@ Raven Mott · Information Visualization Final Presentation · target 8–10 minu
 
 Show these on screen while you talk: `outputs/research_discovery_dashboard.html` (live demo), `outputs/wireframe_v0.png`, and the notebook sections named in each part.
 
-The website now has a collapsed **Show code for this step** excerpt on every story step. Open the excerpt when explaining the related chart or data choice. The prototype example is explicitly marked as an illustrative anti-pattern; the other excerpts are adapted from the analysis notebook or site implementation.
+The website shows the matching code excerpt automatically on each active story step. The prototype example is explicitly marked as an illustrative anti-pattern; the other excerpts are adapted from the analysis notebook or site implementation.
 
 ---
 
@@ -71,7 +71,7 @@ The website now has a collapsed **Show code for this step** excerpt on every sto
 
 ## 7. Code evidence: collection choices shape the charts (about 40 s)
 
-**Show:** the website's "The claim, in code" slide, plus the expandable code excerpt on each relevant story step.
+**Show:** the website's "The claim, in code" slide, plus the automatically displayed code excerpt on each story step.
 
 - "Each step has an expandable code excerpt tied to the chart or data decision on screen. These excerpts make the method inspectable instead of asking the audience to take my explanation on trust."
 - "The `era` function labels the backfill, the sparse 2016–2025 period and the partial 2026 import. The timeline groups by era, which is why the missing years do not become a continuous line that looks like a research decline."
