@@ -4,7 +4,7 @@ Raven Mott · Information Visualization Final Presentation · target 8–10 minu
 
 Show these on screen while you talk: `outputs/research_discovery_dashboard.html` (live demo), `outputs/wireframe_v0.png`, and the notebook sections named in each part.
 
-The website shows the matching code excerpt automatically on each active story step. The prototype example is explicitly marked as an illustrative anti-pattern; the other excerpts are adapted from the analysis notebook or site implementation.
+The website shows the matching code excerpt automatically on each active story step. Every displayed snippet is copied verbatim from the indicated code cell in `Research_Discovery_InfoVis_Final.ipynb`; the notebook's rejected prototype code is labeled as such.
 
 ---
 
@@ -88,6 +88,48 @@ The website shows the matching code excerpt automatically on each active story s
 - "Each paper stores only one country, so international collaborations get credited to a single place."
 - "arXiv and affiliation extraction favor English-language, well-indexed institutions, so some regions and researchers are missing."
 - **Close:** "Why did I visualize the data this way? Because my audience needs to compare topics and explore geography, but they also need to see where the data is thin. Every design choice either supports one of those tasks or stops a misleading reading. Thank you. I'm happy to take questions."
+
+## Code excerpt explanations
+
+Use these as speaker-note prompts when the corresponding code is visible. The excerpts are literal notebook source, not pseudocode; cell numbers refer to `Research_Discovery_InfoVis_Final.ipynb`.
+
+### Opening and timeline
+
+- **Title / `hero` (cell 5):** Renames the downloaded record ID consistently. It does not sample or reduce the dataset.
+- **Collection size / `cloud` (cell 5):** Removes duplicate IDs, normalizes titles, then deduplicates matching titles; sorting makes arXiv the preferred record when sources overlap.
+- **Sources / `source` (cell 5):** Gives the two stored source values readable labels so their records can be compared.
+- **Affiliation warning / `coverage` (cell 5):** Creates a true/false country-presence flag and an explicit "Not documented" label; missing countries are retained.
+- **Collection eras / `eras` (cell 5):** Assigns years to backfill, sparse-gap, or partial-2026 periods. The final label encodes that 2026 is incomplete.
+- **Rejected first draft / `v1` (cell 13):** Aggregates only by year for the continuous prototype line. The notebook labels that line misleading because it hides the collection gap and partial years.
+- **Revised timeline / `revised` (cell 18):** Aggregates by both year and era; the line's detail channel separates the collection periods.
+- **Backfill and 2026 / `backfill`, `y2026` (cell 35):** Splits the data into the older backfill and 2026 before comparing their topic shares. The 2026 subset is explicitly partial.
+- **Timeline design / `time-design` (cell 18):** Uses era as the line grouping and adds period information to the chart, preventing a gap from being mistaken for continuity.
+
+### Topic ranking
+
+- **Overall comparison / `t-all` (cell 35):** `shares` counts each value in the chosen field, divides by the subset total, and sorts the proportions.
+- **Backfill / `t-back` (cell 35):** The first result, `tb`, is the primary-category share distribution for backfill papers.
+- **2026 / `t-2026` (cell 35):** The second result, `tn`, is the primary-category share distribution for 2026 papers. Comparing it with `tb` compares these collected subsets.
+- **Ranking design / `t-design` (cell 20):** Orders aggregated primary-category totals by rank and filters the bars to the top 15.
+
+### Coverage and geography
+
+- **Coverage by era / `c-era` (cell 6):** Counts papers per era and averages the country-presence flag; that average is the documented share.
+- **Coverage by source / `c-src` (cell 6):** Averages the same flag by source and converts it to a percentage, showing why source choice affects map coverage.
+- **100% bars / `c-design` (cell 22):** Adds an era total, then divides each documented/not-documented count by that total to calculate the bar segment share.
+- **Backfill map / `m-back` (cell 35):** Ranks countries among backfill papers with a documented country only; it is not a ranking of every paper.
+- **2026 map / `m-2026` (cell 35):** Applies the same documented-country denominator to the 2026 subset, so read it alongside its coverage share.
+- **arXiv-only map / `m-arxiv` (cell 35):** Restricts the 2026 comparison to arXiv rows that have a country; the resulting map represents a small subset.
+- **Map design / `m-design` (cell 24):** Filters out undocumented countries, aggregates by country and coordinates, then creates the circle marks.
+- **Backfill institutions / `i-back` (cell 26):** Excludes invalid institution names, aggregates paper counts by institution and country, and ranks the results.
+- **2026 institution ranking / `i-2026`, `i-design` (cell 26):** Applies the same descending rank and top-15 filter after the active year selection narrows the records.
+
+### Interaction, process, and closing
+
+- **Explorer / `explore` (cell 16):** Defines the source radio filter, a drag interval over years, and a topic selection cleared by double-click.
+- **Design process / `process` (cell 31):** `feedback_log` is deliberately empty in the notebook. The commented examples are a schema only, not reports of reviews that happened.
+- **Limitations / `ethics` (cell 6):** Measures what share of records list multiple categories, evidence for the primary-category limitation.
+- **Takeaway / `close` (cell 35):** Counts records in the sparse decade and partial 2026 import. This supports a statement about collection volume, not total research activity.
 
 ---
 
